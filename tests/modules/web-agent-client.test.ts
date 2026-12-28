@@ -16,6 +16,25 @@ afterEach(() => {
 });
 
 describe("Web Agent protocol health", () => {
+  it("reloads a stale cached config after a local runtime install", async () => {
+    vi.stubGlobal("Zotero", { DataDirectory: { dir: "/data" } });
+    const config = {
+      token: "token",
+      port: 23120,
+      nodePath: "/node",
+      chromePath: "/chrome",
+      agentScript: "/old/agent.mjs",
+      profileDir: "/profile",
+      callbackUrl: "http://127.0.0.1:23119/callback",
+      needsRuntimeUpdate: true,
+    };
+    vi.stubGlobal("IOUtils", { readUTF8: async () => JSON.stringify(config) });
+    await loadWebAgentConfig();
+    config.needsRuntimeUpdate = false;
+    config.agentScript = "/new/agent.mjs";
+    expect(await loadWebAgentConfig()).toEqual(config);
+  });
+
   it.each(["zai", "chatglm", "deepseek"] as const)(
     "opens an account for automatic status checks without manual login mode (%s)",
     async (provider) => {

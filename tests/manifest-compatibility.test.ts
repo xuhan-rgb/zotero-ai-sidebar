@@ -12,10 +12,10 @@ const manifest = JSON.parse(readFileSync("addon/manifest.json", "utf8")) as {
 };
 
 describe("Zotero application compatibility", () => {
-  it("keeps Zotero 7 support while allowing Zotero 10", () => {
+  it("keeps Zotero 7 support while allowing Zotero 11", () => {
     expect(manifest.applications.zotero).toMatchObject({
       strict_min_version: "7.0",
-      strict_max_version: "10.*",
+      strict_max_version: "11.*",
     });
   });
 });

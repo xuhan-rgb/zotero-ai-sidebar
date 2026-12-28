@@ -935,7 +935,7 @@ async function deepseekConversationMissing(page, adapter, boundURL) {
         .all();
       for (const notice of notices) {
         const text = ((await notice.textContent()) || "").trim();
-        if (/^chat not found[.!]?$/i.test(text)) return true;
+        if (/^(?:chat not found[.!]?|该对话不存在[。！]?)$/i.test(text)) return true;
       }
       if (Date.now() > deadline) return false;
       await page.waitForTimeout(200);

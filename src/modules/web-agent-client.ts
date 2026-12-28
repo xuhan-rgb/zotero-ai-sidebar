@@ -258,7 +258,7 @@ export async function getWebAccountStatus(
 export async function loadWebAgentConfig(
   refresh = false,
 ): Promise<WebAgentConfig> {
-  if (cachedConfig && !refresh) return cachedConfig;
+  if (!refresh && cachedConfig?.needsRuntimeUpdate === false) return cachedConfig;
   const path = webAgentConfigPath();
   const raw = await ioUtils().readUTF8(path);
   const value = JSON.parse(raw) as Partial<WebAgentConfig>;

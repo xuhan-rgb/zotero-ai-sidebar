@@ -25,6 +25,41 @@ import {
 } from "../../web-agent/attachments.mjs";
 
 describe("Web Agent provider adapters", () => {
+  it("recognizes explicit DeepSeek missing-chat notices after a redirect home", async () => {
+    const source = readFileSync(resolve("web-agent/agent.mjs"), "utf8");
+    const missing = new Function(
+      source.slice(
+        source.indexOf("async function deepseekConversationMissing("),
+        source.indexOf("async function conversationDeletedNotice("),
+      ) +
+        source.slice(
+          source.indexOf("function conversationIdentity("),
+          source.indexOf("async function ensureContext("),
+        ) +
+        "return deepseekConversationMissing;",
+    )();
+    const adapter = providerDefinition("deepseek");
+    const bound = adapter.url + "a/chat/s/example";
+    let text = "该对话不存在";
+    const page = {
+      url: () => adapter.url,
+      locator: () => ({
+        filter: () => ({ all: async () => [{ textContent: () => text }] }),
+      }),
+      waitForTimeout: async () => {
+        throw new Error("timeout");
+      },
+    };
+    expect(await missing(page, adapter, bound)).toBe(true);
+    text = "Chat not found.";
+    expect(await missing(page, adapter, bound)).toBe(true);
+    text = "网络错误";
+    expect(await missing(page, adapter, bound)).toBe(false);
+    text = "该对话不存在";
+    page.url = () => bound;
+    expect(await missing(page, adapter, bound)).toBe(false);
+  });
+
   it("defines separate ChatGPT and DeepSeek pages and response selectors", () => {
     const chatgpt = providerDefinition("chatgpt");
     const deepseek = providerDefinition("deepseek");
